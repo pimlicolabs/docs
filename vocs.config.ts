@@ -47,6 +47,7 @@ export default defineConfig({
 	head: new Function(
 		"path",
 		`const overrides = ${JSON.stringify(canonicalOverrides())};
+		const gaId = ${JSON.stringify(process.env.GA_MEASUREMENT_ID ?? "")};
 		const route = path.replace(/\\/+$/, "") || "/";
 		const canonical = overrides[route];
 		const legacy =
@@ -74,6 +75,7 @@ export default defineConfig({
 			script: [
 				{ src: "/attribution.js", async: true },
 				{ src: "/posthog.js", async: true },
+				...(gaId ? [{ src: "/ga.js?id=" + encodeURIComponent(gaId), async: true }] : []),
 			],
 		};`,
 	) as (path: string) => { base: false },
