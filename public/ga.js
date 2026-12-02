@@ -3,8 +3,9 @@
  * script's own `?id=` (vocs.config.ts adds the tag only when NEXT_PUBLIC_GA_ID
  * is set at build time).
  *
- * Docs have no consent banner, so every Consent Mode signal stays denied: GA
- * sets no cookies and only sends cookieless pings. Page views after
+ * Runs from page load with cookies, like PostHog on the docs and GA on
+ * www.pimlico.io. The _ga cookie lands on .pimlico.io, so a visitor moving
+ * between docs and www is one user in the shared property. Page views after
  * client-side navigations come from GA4's enhanced measurement (browser
  * history events).
  */
@@ -18,12 +19,6 @@
 		// biome-ignore lint/complexity/noArguments: gtag.js requires the arguments object.
 		window.dataLayer.push(arguments)
 	}
-	window.gtag('consent', 'default', {
-		analytics_storage: 'denied',
-		ad_storage: 'denied',
-		ad_user_data: 'denied',
-		ad_personalization: 'denied',
-	})
 	window.gtag('js', new Date())
 	window.gtag('config', id)
 	const tag = document.createElement('script')
