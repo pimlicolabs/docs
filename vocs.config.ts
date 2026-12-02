@@ -47,7 +47,7 @@ export default defineConfig({
 	head: new Function(
 		"path",
 		`const overrides = ${JSON.stringify(canonicalOverrides())};
-		const gaId = ${JSON.stringify(process.env.GA_MEASUREMENT_ID ?? "")};
+		const gaId = ${JSON.stringify(process.env.NEXT_PUBLIC_GA_ID ?? "")};
 		const route = path.replace(/\\/+$/, "") || "/";
 		const canonical = overrides[route];
 		const legacy =

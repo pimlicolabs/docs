@@ -1,6 +1,6 @@
 /**
  * Google Analytics 4 for the docs. The measurement ID comes from this
- * script's own `?id=` (vocs.config.ts adds the tag only when GA_MEASUREMENT_ID
+ * script's own `?id=` (vocs.config.ts adds the tag only when NEXT_PUBLIC_GA_ID
  * is set at build time).
  *
  * Docs have no consent banner, so every Consent Mode signal stays denied: GA
