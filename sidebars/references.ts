@@ -348,6 +348,10 @@ export const fastBridgeSidebar = [
 		text: "Errors",
 		link: "/references/fast-bridge/errors",
 	},
+	{
+		text: "Deposit addresses",
+		link: "/references/fast-bridge/deposit-addresses",
+	},
 ];
 
 export const permissionlessSidebar = [

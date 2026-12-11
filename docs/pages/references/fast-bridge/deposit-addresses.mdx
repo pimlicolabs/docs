@@ -1,0 +1,161 @@
+---
+description: "Pimlico deposit addresses: one reusable address per user that receives USDC on Base, Arbitrum, BSC or USDG on Robinhood and delivers it through Fast Bridge to the chain, token and recipient you choose."
+---
+
+# Deposit Addresses
+
+A deposit address is a reusable address your user sends stablecoins to on any supported chain, and Pimlico delivers them through [Fast Bridge](/references/fast-bridge) to the destination you chose when you created it.
+
+## How it works
+
+You create an address for a destination: a chain, a token and a recipient. Show the address to your user. When stablecoins land on it, Pimlico sends a Fast Bridge request from the address and delivers the same amount to the recipient on the destination chain, usually within seconds.
+
+- **Reusable.** An address takes any number of deposits, at any time, on any of the chains it accepts.
+- **Same address on every EVM chain.** One address works for all source chains, so your user can't send to the wrong network by picking the wrong one.
+- **Destination is fixed.** An address always delivers to the chain, token and recipient it was created with. Create a new address to change any of them.
+- **Fast Bridge enabled.** Deposit addresses work on API keys with Fast Bridge enabled, on the same chains and limits. Contact us to enable it.
+
+## What an address accepts
+
+An address accepts the [Fast Bridge tokens](/references/fast-bridge#supported-chains-and-tokens) on every EVM chain except its destination chain.
+
+The destination can be any Fast Bridge chain, Solana included. Solana isn't a source: a deposit address is an EVM address.
+
+## Endpoints
+
+```
+https://api.pimlico.io/v1/deposit-addresses
+```
+
+Pass your Pimlico API key as the `apikey` query parameter, or as an `Authorization: Bearer YOUR_API_KEY` header. Requests and responses are JSON. Amounts are decimal strings in the token's base units.
+
+### POST /deposit-addresses
+
+Creates a new deposit address for a destination.
+
+#### Request body
+
+- **destination** - `object`: Where every deposit goes.
+  - **chainId** - `number`: The destination chain. Any [Fast Bridge chain](/references/fast-bridge#supported-chains-and-tokens).
+  - **token** - `string`: The Fast Bridge token on that chain.
+  - **recipient** - `string`: Who receives the tokens. An EVM address, or a Solana address when `chainId` is `101`.
+- **externalId** - `string` (optional): Your own reference for the address, such as your user's ID, 1 to 256 characters. It's stored and returned as given, and doesn't have to be unique.
+
+#### Example request
+
+```shell
+curl -X POST "https://api.pimlico.io/v1/deposit-addresses?apikey=YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "destination": {
+            "chainId": 42161,
+            "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "recipient": "0x4b2E8e4dFd4E9c3E6Fe7B2dE1f8A3Cc2b6E9f0a1"
+        },
+        "externalId": "user_1234"
+    }'
+```
+
+#### Example response
+
+`200 OK`
+
+```json
+{
+  "address": "0xFeb8DC35FfCd6B9a53C6E4645eDC2e8B8D6ab187",
+  "externalId": "user_1234",
+  "destination": {
+    "chainId": 42161,
+    "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    "recipient": "0x4b2E8e4dFd4E9c3E6Fe7B2dE1f8A3Cc2b6E9f0a1"
+  },
+  "accepts": [
+    { "chainId": 56, "token": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" },
+    { "chainId": 4663, "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }
+  ]
+}
+```
+
+- **address** - `string`: The deposit address, the same on every chain in `accepts`.
+- **externalId** - `string | null`: As you passed it, or `null`.
+- **destination** - `object`: The destination, with addresses checksummed.
+- **accepts** - `array`: The chains and tokens the address takes deposits in.
+
+### GET /deposit-addresses/\{address\}
+
+Returns an address's deposits and what currently sits on it. Only the Pimlico account that created the address can read it.
+
+#### Example response
+
+`200 OK`
+
+```json
+{
+  "address": "0xFeb8DC35FfCd6B9a53C6E4645eDC2e8B8D6ab187",
+  "externalId": "user_1234",
+  "destination": {
+    "chainId": 42161,
+    "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    "recipient": "0x4b2E8e4dFd4E9c3E6Fe7B2dE1f8A3Cc2b6E9f0a1"
+  },
+  "accepts": [
+    { "chainId": 56, "token": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" },
+    { "chainId": 4663, "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }
+  ],
+  "deposits": [
+    {
+      "chainId": 8453,
+      "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "amount": "2000000",
+      "bridgeRequestId": "0x622d2610...",
+      "status": "success",
+      "createdAt": "2026-12-11T13:01:09.356Z"
+    }
+  ],
+  "unprocessed": []
+}
+```
+
+- **deposits** - `array`: One entry per Fast Bridge request sent from the address, newest first.
+  - **chainId** - `number`: The chain the deposit was on.
+  - **token** - `string`: The token deposited.
+  - **amount** - `string`: The amount bridged by this request.
+  - **bridgeRequestId** - `string`: The Fast Bridge request ID.
+  - **status** - `string`: See [Deposit statuses](#deposit-statuses).
+  - **error** - `object` (optional): `code` and `message`, when the request was rejected or failed.
+  - **createdAt** - `string`: When the request was sent, ISO 8601.
+- **unprocessed** - `array`: Non-zero balances on the address right now, per chain and token. A deposit appears here for a few seconds before it's bridged. One that stays here wasn't accepted; see [What an address accepts](#what-an-address-accepts).
+  - **chainId** - `number`
+  - **token** - `string`
+  - **balance** - `string`
+
+### Deposit statuses
+
+| Status | Meaning |
+|---|---|
+| `submitting` | The deposit was seen and the Fast Bridge request is being sent. |
+| `pending` | Fast Bridge accepted the request and is delivering it. |
+| `success` | Delivered to the recipient on the destination chain. |
+| `failed` | The origin leg didn't confirm. Nothing was delivered, and the deposit is bridged again. |
+| `refunded` | A failed delivery was returned to the address, where it's bridged again. |
+| `rejected` | Fast Bridge refused the request; `error` says why. Nothing moved, and the deposit is tried again later. |
+| `expired` | The request was never accepted before its authorization expired. Nothing moved, and the deposit is bridged again. |
+| `unknown` | The request was accepted, but its outcome is no longer available. Contact us with the `bridgeRequestId`. |
+
+`success`, `failed`, `refunded`, `rejected`, `expired` and `unknown` are final for that request. As with Fast Bridge, a delivery that fails after the origin leg confirmed stays `pending` until it's refunded.
+
+### Errors
+
+Errors return an HTTP status and a body with `code` and `message`:
+
+```json
+{ "code": "NOT_ENABLED", "message": "the bridge is not enabled for this API key, contact support@pimlico.io to enable it" }
+```
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `INVALID_REQUEST` | 400 | The body or path didn't parse, the destination chain isn't supported, or the token isn't the Fast Bridge token on that chain. |
+| `NOT_ENABLED` | 403 | Fast Bridge isn't enabled for this API key. |
+| `NOT_FOUND` | 404 | No deposit address with that address under your account. |
