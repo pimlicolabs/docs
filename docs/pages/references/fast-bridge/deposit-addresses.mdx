@@ -8,40 +8,18 @@ A deposit address is a reusable address your user sends stablecoins to on any su
 
 ## How it works
 
-You create an address for a destination: a chain, a token and a recipient. Show the address to your user. When stablecoins land on it, Pimlico sends a Fast Bridge request from the address and delivers the same amount to the recipient on the destination chain, usually within seconds. Your user only makes a normal token transfer to the address; Pimlico pays the gas for bridging it.
+You create an address for a destination: a chain, a token and a recipient. Show the address to your user. When stablecoins land on it, Pimlico sends a Fast Bridge request from the address and delivers the same amount to the recipient on the destination chain, usually within seconds.
 
 - **Reusable.** An address takes any number of deposits, at any time, on any of the chains it accepts.
 - **Same address on every EVM chain.** One address works for all source chains, so your user can't send to the wrong network by picking the wrong one.
-- **One address per create.** Every call creates a new address, even for the same destination. Store the address on your side, and pass `externalId` (for example your user's ID) to tell your addresses apart.
 - **Destination is fixed.** An address always delivers to the chain, token and recipient it was created with. Create a new address to change any of them.
 - **Fast Bridge enabled.** Deposit addresses work on API keys with Fast Bridge enabled, on the same chains and limits. Contact us to enable it.
 
 ## What an address accepts
 
-An address accepts the [Fast Bridge tokens](/references/fast-bridge#supported-chains-and-tokens) on every EVM chain except its destination chain:
-
-| Chain | Chain ID | Token | Address |
-|---|---|---|---|
-| Base | `8453` | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
-| Arbitrum | `42161` | USDC | `0xaf88d065e77c8cC2239327C5EDb3A432268e5831` |
-| BSC | `56` | USDC | `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d` |
-| Robinhood | `4663` | USDG | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
+An address accepts the [Fast Bridge tokens](/references/fast-bridge#supported-chains-and-tokens) on every EVM chain except its destination chain.
 
 The destination can be any Fast Bridge chain, Solana included. Solana isn't a source: a deposit address is an EVM address.
-
-Each deposit is bridged as soon as it's seen. A deposit above the 1,000 per-request limit is bridged in several requests of up to 1,000 each.
-
-These stay on the address and aren't delivered:
-
-- deposits on the destination chain itself,
-- other tokens, including native tokens,
-- less than 1 USDC (or USDG) on a chain.
-
-They show up in [`unprocessed`](#get-deposit-addressesaddress). [Contact us](mailto:support@pimlico.io) to recover them.
-
-:::warning
-Show your user the full address, ideally as a QR code, rather than a list of past transactions to copy from. Look-alike addresses send small "poisoning" transfers to deposit addresses within seconds of a real deposit, so that a user copying from their history picks the attacker's address.
-:::
 
 ## Endpoints
 
@@ -106,7 +84,7 @@ curl -X POST "https://api.pimlico.io/v1/deposit-addresses?apikey=YOUR_API_KEY" \
 
 ### GET /deposit-addresses/\{address\}
 
-Returns an address's deposits and what currently sits on it. Only the Pimlico account that created the address can read it. There are no webhooks: poll this endpoint to follow deposits.
+Returns an address's deposits and what currently sits on it. Only the Pimlico account that created the address can read it.
 
 #### Example response
 
