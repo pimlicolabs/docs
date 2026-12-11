@@ -17,9 +17,9 @@ You create an address for a destination: a chain, a token and a recipient. Show 
 
 ## What an address accepts
 
-An address accepts the [Fast Bridge tokens](/references/fast-bridge#supported-chains-and-tokens) on every EVM chain except its destination chain.
+An address accepts the [Fast Bridge tokens](/references/fast-bridge#supported-chains-and-tokens) on every chain except its destination chain: at `address` on the EVM chains, and at `solanaAddress` on Solana.
 
-The destination can be any Fast Bridge chain, Solana included. Solana isn't a source: a deposit address is an EVM address.
+The destination can be any Fast Bridge chain, Solana included. On Solana, your user's first transfer creates the address's USDC token account, as any transfer to a new Solana address does.
 
 ## Endpoints
 
@@ -63,6 +63,7 @@ curl -X POST "https://api.pimlico.io/v1/deposit-addresses?apikey=YOUR_API_KEY" \
 ```json
 {
   "address": "0xFeb8DC35FfCd6B9a53C6E4645eDC2e8B8D6ab187",
+  "solanaAddress": "3P5VocQQTvdm9DKJZHVv1P9a76LPMzi4dBfvHNCTyw8G",
   "externalId": "user_1234",
   "destination": {
     "chainId": 42161,
@@ -72,12 +73,14 @@ curl -X POST "https://api.pimlico.io/v1/deposit-addresses?apikey=YOUR_API_KEY" \
   "accepts": [
     { "chainId": 56, "token": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" },
     { "chainId": 4663, "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
-    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }
+    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+    { "chainId": 101, "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }
   ]
 }
 ```
 
-- **address** - `string`: The deposit address, the same on every chain in `accepts`.
+- **address** - `string`: The deposit address on the EVM chains in `accepts`, the same on each.
+- **solanaAddress** - `string | null`: The deposit address on Solana, or `null` when the destination is Solana.
 - **externalId** - `string | null`: As you passed it, or `null`.
 - **destination** - `object`: The destination, with addresses checksummed.
 - **accepts** - `array`: The chains and tokens the address takes deposits in.
@@ -93,6 +96,7 @@ Returns an address's deposits and what currently sits on it. Only the Pimlico ac
 ```json
 {
   "address": "0xFeb8DC35FfCd6B9a53C6E4645eDC2e8B8D6ab187",
+  "solanaAddress": "3P5VocQQTvdm9DKJZHVv1P9a76LPMzi4dBfvHNCTyw8G",
   "externalId": "user_1234",
   "destination": {
     "chainId": 42161,
@@ -102,7 +106,8 @@ Returns an address's deposits and what currently sits on it. Only the Pimlico ac
   "accepts": [
     { "chainId": 56, "token": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" },
     { "chainId": 4663, "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
-    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }
+    { "chainId": 8453, "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+    { "chainId": 101, "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }
   ],
   "deposits": [
     {
