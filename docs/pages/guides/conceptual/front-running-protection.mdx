@@ -1,0 +1,87 @@
+---
+title: How Pimlico protects user operations from front-running
+description: Pimlico's bundler sends bundles through private relays or straight to the sequencer wherever a chain allows it, so searchers can't front-run or sandwich your users' user operations, and Pimlico's paymasters only accept bundles from Pimlico's own bundlers.
+---
+
+# How Pimlico protects user operations from front-running
+
+Front-running is when someone sees a pending transaction and gets their own transaction included ahead of it. A sandwich attack front-runs a swap and then sells right after it, so the user's swap executes at a worse price and the attacker keeps the difference.
+
+Pimlico's hosted bundler protects your users' user operations in two ways. Both are on by default, on every plan, with nothing to configure:
+
+- **Private submission.** Wherever a chain allows it, bundles go to a private relay or straight to the chain's sequencer instead of the public mempool. Searchers can't see a user operation before it's included, so they can't front-run or sandwich it.
+- **A bundler allowlist on sponsored user operations.** Pimlico's paymasters only accept user operations in bundles sent by Pimlico's own bundlers. Another bundler can't take a user operation you sponsor and race it onchain.
+
+This page applies to EVM chains.
+
+## Why user operations need protection
+
+An [ERC-4337](/guides/conceptual/account-abstraction) user operation reaches the chain inside a bundle: a regular transaction that calls `handleOps` on the EntryPoint contract. If that transaction is broadcast to the public mempool, anyone watching it can decode every user operation inside before it lands: the swap, its size and its slippage limit. A searcher can then:
+
+- **Sandwich a swap**: buy just before it to push the price up, let the user's swap fill at the worst price its slippage limit allows, then sell straight after.
+- **Front-run a time-sensitive action**, such as a mint, a liquidation or an arbitrage, by copying it with a higher priority fee.
+- **Front-run the bundle itself**: copy its user operations into their own bundle with a higher fee. The user operations still execute, but in someone else's transaction, and the original bundle reverts.
+
+The risk is highest for trades that run without the user watching: limit orders, take-profit and stop-loss orders, and [AI agents](/guides/conceptual/ai-agent-gas-fees). Their slippage limits are often set wide so the trade doesn't fail, which leaves more value for a sandwich to take.
+
+## Private submission
+
+Where a chain has a private route, Pimlico's bundler sends every bundle through it:
+
+| Chain | Where bundles go |
+| --- | --- |
+| Ethereum, BNB Smart Chain | Private relays, which pass the transaction to block builders without broadcasting it to the public mempool |
+| Rollups with a sequencer, such as Base, Arbitrum and Robinhood Chain | Directly to the chain's sequencer. These chains have no public mempool, so a transaction isn't visible to anyone else until the sequencer has ordered it |
+
+On other chains, bundles go to the chain's standard RPC. We add private routes as chains and relays support them; if your app needs private submission on a chain that isn't listed here, [contact us](https://cal.com/kristofgazso/20min).
+
+Two details are worth knowing:
+
+- **Inclusion comes first.** If a bundle isn't included after a few submissions through the private route, for example while the private relays are congested, the bundler resubmits it through a public RPC so that it still lands. Only that late resubmission is visible in the public mempool.
+- **Back-runs aren't blocked.** A private relay can let other transactions be placed after your user's transaction in the same block. A back-run doesn't change the price your user's transaction executes at.
+
+Private submission applies to every user operation sent to Pimlico's bundler, whether or not it uses a Pimlico paymaster.
+
+## Bundler allowlist on sponsored user operations
+
+When Pimlico's API signs paymaster data, through the [verifying paymaster](/references/paymaster/verifying-paymaster) or the [ERC-20 Paymaster](/references/paymaster/erc20-paymaster), it marks the user operation as restricted to approved bundlers. During validation, the paymaster contract checks the address that sent the bundle (`tx.origin`) against its allowlist of Pimlico's bundlers and approved partners, and reverts with `BundlerNotAllowed` if it isn't on it.
+
+As a result:
+
+- **No other bundler can include a user operation you sponsor.** A third-party bundler that picks it out of a mempool fails paymaster validation when it simulates the bundle, so it drops the user operation.
+- **Your sponsorship is only spent through Pimlico's bundlers.** Every sponsored user operation lands in a Pimlico bundle, where private submission applies and the dashboard's [user operation tracking](/guides/how-to/debugging/dropped-user-operations) follows it end to end.
+
+:::warning
+Send user operations that carry Pimlico paymaster data to Pimlico's bundler. If you send one to a different bundler, it fails paymaster validation with [`AA33 reverted`](/references/bundler/entrypoint-errors/aa33). If you need to use your own bundler with Pimlico's paymaster, [contact us](https://cal.com/kristofgazso/20min) to have it approved.
+:::
+
+## What front-running protection doesn't replace
+
+- **Slippage limits.** Private submission stops searchers from seeing a trade in the mempool, but other trades in the same block can still move the price. A tight slippage limit is still the main defense for a swap.
+- **Your contracts' own protections.** An action that anyone can call, such as an open mint or an unprotected claim, can still be raced by a transaction that never touched the mempool. Restrict it in the contract.
+
+## Private submission with a self-hosted bundler
+
+If you run [Alto](/references/bundler/self-host) yourself, you can set up the same behavior with two flags:
+
+- `--send-transaction-rpc-url`: a comma-separated list of RPC URLs, such as a sequencer and a private relay, to send bundles to. Alto sends each bundle to all of them in parallel.
+- `--private-endpoint-submission-attempts`: how many times Alto submits a bundle through those URLs before it falls back to the public `--rpc-url`. The default is `3`.
+
+```bash
+./alto \
+    --rpc-url "https://your-rpc.example" \
+    --send-transaction-rpc-url "https://your-private-relay.example" \
+    --private-endpoint-submission-attempts 3 \
+    ...
+```
+
+The bundler allowlist is part of Pimlico's paymaster contracts and the paymaster data Pimlico's API signs, so a self-hosted bundler needs to be approved to bundle user operations that Pimlico sponsors.
+
+## Related
+
+- [Bundler FAQs](/references/bundler/faqs)
+- [How to self-host the Alto bundler](/references/bundler/self-host)
+- [How gasless swaps work](/guides/conceptual/gasless-swaps)
+- [How to send user operations with the lowest latency](/guides/how-to/send-low-latency-user-operations)
+- [Verifying paymaster](/references/paymaster/verifying-paymaster)
+- [ERC-20 Paymaster](/references/paymaster/erc20-paymaster)

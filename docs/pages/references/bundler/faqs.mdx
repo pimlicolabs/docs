@@ -17,7 +17,13 @@ Fees vary by network. Please reach out to [us](https://t.me/kristofgazso) for mo
 
 ## Are Pimlico bundlers block builders?
 
-Not by default, however we aim to get direct RPC access to sequencers whenever possible.
+No. Instead, wherever a chain allows it, Pimlico's bundler sends bundles to private relays or directly to the chain's sequencer, not to the public mempool. See [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection).
+
+## Are user operations protected from front-running and sandwich attacks?
+
+Yes, by default. On Ethereum and BNB Smart Chain, Pimlico's bundler sends bundles through private relays, and on rollups such as Base, Arbitrum and Robinhood Chain it sends them straight to the sequencer, so searchers can't see a user operation before it's included. If a bundle doesn't land through the private route after a few attempts, it's resubmitted publicly so that it still gets included.
+
+User operations that use Pimlico's verifying paymaster or ERC-20 Paymaster are also protected from other bundlers: the paymaster only accepts bundles sent by Pimlico's bundlers, so no third party can race them onchain. See [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection) for the details.
 
 ## Are there any API-related payments?
 

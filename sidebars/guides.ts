@@ -448,6 +448,10 @@ export const conceptualSidebar = [
 		link: "/guides/conceptual/erc-4337-gas-overhead",
 	},
 	{
+		text: "Front-running protection",
+		link: "/guides/conceptual/front-running-protection",
+	},
+	{
 		text: "Solana fee sponsorship",
 		link: "/guides/conceptual/solana-fee-sponsorship",
 	},

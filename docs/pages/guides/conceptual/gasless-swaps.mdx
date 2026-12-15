@@ -64,12 +64,15 @@ On Base, trading apps let users swap without ETH in the same three ways. Because
 
 Pimlico provides the ERC-4337 infrastructure for the paymaster approach: the bundler that submits user operations, a verifying paymaster that sponsors gas from your Pimlico balance under [sponsorship policies](/guides/how-to/sponsorship-policies), and an [ERC-20 Paymaster](/references/paymaster/erc20-paymaster) that charges users in tokens such as USDC. Pimlico doesn't quote or route swaps; use the DEX or aggregator you already use.
 
+Wherever a chain allows it, Pimlico's bundler sends swaps to a private relay or straight to the sequencer instead of the public mempool, so searchers can't sandwich them. See [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection).
+
 ## Related
 
 - [How to pay gas from the token being swapped](/guides/how-to/payments/pay-gas-from-swapped-token)
 - [How to let users swap on Base without ETH](/guides/how-to/payments/swap-without-eth)
 - [How to batch an approve and a swap into one transaction](/guides/how-to/batch-approve-and-swap)
 - [Approve and swap in one transaction: Permit2, EIP-2612, EIP-5792 and smart account batching](/guides/conceptual/approve-and-swap-in-one-transaction)
+- [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection)
 - [ERC-20 Paymaster architecture](/references/paymaster/erc20-paymaster/architecture)
 - [ERC-20 Paymaster supported tokens](/references/paymaster/erc20-paymaster/supported-tokens)
 - [EIP-7702](/guides/eip7702)
