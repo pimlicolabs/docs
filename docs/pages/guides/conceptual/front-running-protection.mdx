@@ -1,6 +1,6 @@
 ---
 title: How Pimlico protects user operations from front-running
-description: Pimlico's bundler sends bundles through private relays or straight to the sequencer wherever a chain allows it, so searchers can't front-run or sandwich your users' user operations, and Pimlico's paymasters only accept bundles from Pimlico's own bundlers.
+description: Pimlico's bundler sends bundles straight to the sequencer on L2s where it has direct access, and through private relays on chains without one, such as Ethereum and BNB Smart Chain, so searchers can't front-run or sandwich your users' user operations, and Pimlico's paymasters only accept bundles from Pimlico's own bundlers.
 ---
 
 # How Pimlico protects user operations from front-running
@@ -9,7 +9,7 @@ Front-running is when someone sees a pending transaction and gets their own tran
 
 Pimlico's hosted bundler protects your users' user operations in two ways. Both are on by default, on every plan, with nothing to configure:
 
-- **Private submission.** Wherever a chain allows it, bundles go to a private relay or straight to the chain's sequencer instead of the public mempool. Searchers can't see a user operation before it's included, so they can't front-run or sandwich it.
+- **Private submission.** On L2s where Pimlico has direct access to the sequencer, bundles go straight to it, so nothing leaks to a public mempool. On chains without one, such as Ethereum and BNB Smart Chain, bundles go through private relays. Searchers can't see a user operation before it's included, so they can't front-run or sandwich it.
 - **A bundler allowlist on sponsored user operations.** Pimlico's paymasters only accept user operations in bundles sent by Pimlico's own bundlers. Another bundler can't take a user operation you sponsor and race it onchain.
 
 This page applies to EVM chains.
@@ -26,14 +26,12 @@ The risk is highest for trades that run without the user watching: limit orders,
 
 ## Private submission
 
-Where a chain has a private route, Pimlico's bundler sends every bundle through it:
+Pimlico's bundler uses the most private route each chain offers:
 
-| Chain | Where bundles go |
-| --- | --- |
-| Ethereum, BNB Smart Chain | Private relays, which pass the transaction to block builders without broadcasting it to the public mempool |
-| Rollups with a sequencer, such as Base, Arbitrum and Robinhood Chain | Directly to the chain's sequencer. These chains have no public mempool, so a transaction isn't visible to anyone else until the sequencer has ordered it |
+- **L2s where Pimlico has direct access to the sequencer**: bundles go straight to the sequencer. They never pass through a public mempool, so a transaction isn't visible to anyone else until the sequencer has ordered it.
+- **Chains without a direct sequencer, such as Ethereum and BNB Smart Chain**: bundles go through private relays, which pass the transaction to block builders without broadcasting it to the public mempool.
 
-On other chains, bundles go to the chain's standard RPC. We add private routes as chains and relays support them; if your app needs private submission on a chain that isn't listed here, [contact us](https://cal.com/kristofgazso/20min).
+On a chain where neither route is available yet, bundles go to the chain's standard RPC. We add private routes as chains and relays support them; if your app needs private submission on a specific chain, [contact us](https://cal.com/kristofgazso/20min).
 
 Two details are worth knowing:
 

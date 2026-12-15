@@ -10,7 +10,7 @@ Alto ⛰️ is a performant, type-safe ERC-4337 bundler written in Typescript.
 
 Our focus is on full type safety, transaction inclusion reliability (even in the case of sudden gas price spikes or chain reorgs), as well as transaction inclusion speed.
 
-On Pimlico's hosted bundler, bundles go to private relays or straight to the chain's sequencer wherever possible, so your users' user operations are protected from front-running and sandwich attacks. See [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection).
+On Pimlico's hosted bundler, bundles go straight to the sequencer on L2s where Pimlico has direct access, and through private relays on chains without one, so your users' user operations are protected from front-running and sandwich attacks. See [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection).
 
 ## Tutorials
 
