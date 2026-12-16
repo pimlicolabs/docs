@@ -85,6 +85,19 @@ Run Alto using `alto-config.json` configurations
 ./alto --config "alto-config.json"
 ```
 
+## Private transaction submission
+
+To keep bundles out of the public mempool, point Alto at a private relay or the chain's sequencer with `--send-transaction-rpc-url`. It takes a comma-separated list of RPC URLs, and Alto sends each bundle to all of them in parallel. After `--private-endpoint-submission-attempts` submissions (default `3`) without the bundle landing, Alto falls back to `--rpc-url` so the bundle still gets included.
+
+```bash
+./alto \
+    --send-transaction-rpc-url "https://your-private-relay.example" \
+    --private-endpoint-submission-attempts 3 \
+    ...
+```
+
+For why this matters and how Pimlico's hosted bundler does it, see [How Pimlico protects user operations from front-running](/guides/conceptual/front-running-protection).
+
 ## Compatibility
 
 Some chains have certain compatibility restrictions that require Alto to be ran with special flags.
