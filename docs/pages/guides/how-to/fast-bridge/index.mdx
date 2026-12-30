@@ -8,7 +8,7 @@ Fast Bridge lets your users move USDC across chains in seconds and use it straig
 
 ## How it works
 
-Your user signs a single message to approve the transfer. Pimlico delivers the same amount on the destination chain in the next block, and covers the gas on both chains. Pimlico pays out instantly from its own liquidity, so there's no cross-chain message to wait for.
+Your user signs a single message to approve the transfer. Pimlico delivers that amount, minus the bridge fee, on the destination chain in the next block, and covers the gas on both chains. Pimlico pays out instantly from its own liquidity, so there's no cross-chain message to wait for.
 
 Fast Bridge is an HTTP API at `https://api.pimlico.io/v1/bridge` that uses your Pimlico API key.
 
