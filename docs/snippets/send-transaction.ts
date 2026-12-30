@@ -16,7 +16,7 @@ const privateKey =
 	(process.env.PRIVATE_KEY as Hex) ??
 	(() => {
 		const pk = generatePrivateKey()
-		writeFileSync(".env", `PRIVATE_KEY=${pk}`)
+		writeFileSync(".env", `\nPRIVATE_KEY=${pk}\n`, { flag: "a" })
 		return pk
 	})()
 
