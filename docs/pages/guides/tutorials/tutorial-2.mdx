@@ -16,6 +16,8 @@ Install the [Pimlico CLI](/references/platform/cli) and ask your coding agent:
 > Follow docs.pimlico.io/guides/tutorials/tutorial-2: create a Pimlico API key with the pimlico CLI and send a user operation on Base Sepolia that pays its gas in USDC.
 :::
 
+Prefer to run it first and read after? Skip to the [complete code](#complete-code).
+
 ## Steps
 
 ::::steps
@@ -51,7 +53,11 @@ If everything has been set up correctly, you should see `Hello world!` printed t
 
 The public client will be responsible for querying the blockchain, while the bundler client will be responsible for submitting user operations for relaying.
 
-Make sure to replace `YOUR_PIMLICO_API_KEY` in the code below with your actual Pimlico API key.
+Create a `.env` file next to `index.ts` and put your Pimlico API key in it. The code below reads it from there, and saves the private key it generates in the same file.
+
+```bash
+PIMLICO_API_KEY=YOUR_PIMLICO_API_KEY
+```
 
 Let's open up `index.ts`, and add the following to the bottom:
 
@@ -100,7 +106,7 @@ To make sure you have USDC on the counterfactual sender address, let's add a che
 If you run this code with `npm start`, you should not see any errors, and you should see the USDC balance of the counterfactual sender address printed to the console.
 
 ```txt
-Smart account USDC balance: 10 USDC
+Smart account USDC balance:  10
 ```
 
 ### Send a transaction from the smart account, paying only with USDC for gas fees.
@@ -137,6 +143,10 @@ That's it! Congratulations!
 
 ::::
 
-### Combined code
+### Complete code
 
-If you want to see the complete code that combines all of the previous steps, we uploaded it to a [separate repository](https://github.com/pimlicolabs/tutorials). If you're looking to run it, remember to replace the API key with your own!
+This is the whole tutorial in one file. With the template repository cloned and your API key in `.env`, replace the content of `index.ts` with it and run `npm start`. The first run prints your smart account address and stops with an "insufficient USDC balance" error. Send the address testnet USDC on Base Sepolia from the [faucet](https://faucet.circle.com/), then run it again.
+
+```ts
+// [!include ~/snippets/tutorial-2.ts]
+```

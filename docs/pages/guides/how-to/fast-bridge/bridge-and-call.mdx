@@ -66,7 +66,7 @@ Send the authorization with the origin and destination chains, the tokens and yo
 ```
 
 :::warning
-Make your calls spend or forward all of the USDC. The bridge doesn't return anything left on `multicaller`.
+The bridge delivers the amount signed minus the bridge fee. Calls that spend more are rejected with `CALLS_SIMULATION_REVERTED`. If they spend less, the rest stays on `multicaller` and isn't returned.
 :::
 
 ### Check the result

@@ -9,13 +9,16 @@ import { baseSepolia } from "viem/chains"
 import { writeFileSync } from "node:fs"
 
 // [!region clients]
+const apiKey = process.env.PIMLICO_API_KEY
+if (!apiKey) throw new Error("Missing PIMLICO_API_KEY")
+
 const usdc = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
 
 const privateKey =
 	(process.env.PRIVATE_KEY as Hex) ??
 	(() => {
 		const pk = generatePrivateKey()
-		writeFileSync(".env", `PRIVATE_KEY=${pk}`)
+		writeFileSync(".env", `\nPRIVATE_KEY=${pk}\n`, { flag: "a" })
 		return pk
 	})()
 
@@ -24,7 +27,6 @@ const publicClient = createPublicClient({
 	transport: http("https://sepolia.base.org"),
 })
 
-const apiKey = process.env.PIMLICO_API_KEY
 const pimlicoUrl = `https://api.pimlico.io/v2/${baseSepolia.id}/rpc?apikey=${apiKey}`
 
 const pimlicoClient = createPimlicoClient({
@@ -56,7 +58,7 @@ const smartAccountClient = createSmartAccountClient({
 	},
 })
 
-console.log(`Smart account address: https://sepolia.basescan.io/address/${account.address}`)
+console.log(`Smart account address: https://sepolia.basescan.org/address/${account.address}`)
 // [!endregion smartAccount]
 
 // [!region checkBalance]
@@ -102,5 +104,5 @@ const txHash = await smartAccountClient.sendTransaction({
 	},
 })
 
-console.log(`transactionHash: ${txHash}`)
-// [!region submit]
+console.log(`User operation included: https://sepolia.basescan.org/tx/${txHash}`)
+// [!endregion submit]

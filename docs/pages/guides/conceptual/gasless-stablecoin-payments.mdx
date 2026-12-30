@@ -89,11 +89,11 @@ To build the permit flow with Pimlico, see [How to accept USDC from an EOA witho
 
 The gas still gets paid; the question is by whom and with what markup.
 
-- **App-paid sponsorship**: you pay the actual gas cost plus the paymaster provider's fee. Pimlico has no gas tank to prefund: it holds each sponsored operation's maximum possible cost against your balance or card, refunds the difference once the operation lands, and bills monthly with a 10% surcharge on mainnets on pay-as-you-go ([pricing](/guides/pricing), [verifying paymaster FAQ](/references/paymaster/verifying-paymaster/faqs)).
+- **App-paid sponsorship**: you pay the actual gas cost plus the paymaster provider's fee. With Pimlico there is no paymaster to fund on each chain: it holds each sponsored operation's maximum possible cost against your balance, refunds the difference once the operation lands, and bills monthly with a 10% surcharge on mainnets on pay-as-you-go ([pricing](/guides/pricing), [verifying paymaster FAQ](/references/paymaster/verifying-paymaster/faqs)).
 - **User-paid in USDC**: the user pays the gas in USDC plus the paymaster's markup (10% on Pimlico pay-as-you-go), and the app pays only API usage.
 - **Relayer**: you pay the gas and run the relayer yourself.
 
-Mainnet use of Pimlico's paymasters needs the pay-as-you-go plan or an enterprise plan; the free plan covers testnets.
+Mainnet use of Pimlico's paymasters needs a paid plan (pay-as-you-go, Pro or enterprise); the free plan covers testnets.
 
 ## Related
 
