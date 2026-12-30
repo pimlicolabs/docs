@@ -106,7 +106,7 @@ To make sure you have USDC on the counterfactual sender address, let's add a che
 If you run this code with `npm start`, you should not see any errors, and you should see the USDC balance of the counterfactual sender address printed to the console.
 
 ```txt
-Smart account USDC balance: 10 USDC
+Smart account USDC balance:  10
 ```
 
 ### Send a transaction from the smart account, paying only with USDC for gas fees.
@@ -145,7 +145,7 @@ That's it! Congratulations!
 
 ### Complete code
 
-This is the whole tutorial in one file. With the template repository cloned and your API key in `.env`, replace the content of `index.ts` with it and run `npm start`. The first run prints your smart account address. Send it testnet USDC from the [faucet](https://faucet.circle.com/), then run it again.
+This is the whole tutorial in one file. With the template repository cloned and your API key in `.env`, replace the content of `index.ts` with it and run `npm start`. The first run prints your smart account address and stops with an "insufficient USDC balance" error. Send the address testnet USDC on Base Sepolia from the [faucet](https://faucet.circle.com/), then run it again.
 
 ```ts
 // [!include ~/snippets/tutorial-2.ts]

@@ -149,18 +149,14 @@ const SliderDemo = () => {
 						</span>
 						<span> /mo</span>
 					</div>
-					{apiCreditsCost(normalOps, sponsoredOps) +
-						pimlicoPaymasterFee(sponsoredOps, averageGasPrice) >
-						2000 && (
+					{/* From $100 of credits a month, Pro costs less. */}
+					{apiCreditsCost(normalOps, sponsoredOps) > 100n && (
 						<div className="text-orange-600">
+							<div>At this volume, a Pro plan costs less, with a 12-month commitment.</div>
 							<div>
-								Based on your spending, it looks like you might benefit from an Enterprise plan!
-							</div>
-							<div>
-								<a href="mailto:support@pimlico.io" className="underline underline-offset-2">
-									Contact us
-								</a>{" "}
-								for more information.
+								<a href="https://www.pimlico.io/pricing" className="underline underline-offset-2">
+									Compare the plans
+								</a>
 							</div>
 						</div>
 					)}
